@@ -1,0 +1,15 @@
+{
+  "name": "@takt/engine",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ydoc": "./src/ydoc.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yjs": "^13.6.27"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@takt/realtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e ../../.env -- tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hocuspocus/extension-database": "^4.10.0",
+    "@hocuspocus/server": "^4.10.0",
+    "@takt/db": "*",
+    "@takt/engine": "*",
+    "yjs": "^13.6.33"
+  }
+}

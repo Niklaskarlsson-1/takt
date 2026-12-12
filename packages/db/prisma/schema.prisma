@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  /// Visas i URL:er: /@handle
+  handle       String    @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime  @default(now())
+
+  sessions   Session[]
+  songs      Song[]     @relation("SongOwner")
+  members    Member[]
+  likes      Like[]
+  following  Follow[]   @relation("Follower")
+  followers  Follow[]   @relation("Following")
+  exports    Export[]
+  versions   Version[]
+  invites    Invite[]
+}
+
+model Session {
+  /// sha256 av tokenen i cookien
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLISHED
+}
+
+model Song {
+  id          String     @id @default(cuid())
+  title       String
+  ownerId     String
+  /// Yjs-dokumentet som binär state. Sanningen för låten medan den redigeras.
+  doc         Bytes?
+  /// Låten som vanlig JSON (SongData), uppdateras från doc. Används för flöde, export och remix.
+  snapshot    Json?
+  bpm         Int        @default(110)
+  visibility  Visibility @default(PRIVATE)
+  publishedAt DateTime?
+  /// Låten som den här är en remix av.
+  parentId    String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  owner    User      @relation("SongOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  parent   Song?     @relation("Remix", fields: [parentId], references: [id], onDelete: SetNull)
+  remixes  Song[]    @relation("Remix")
+  members  Member[]
+  likes    Like[]
+  versions Version[]
+  exports  Export[]
+  invites  Invite[]
+
+  @@index([ownerId])
+  @@index([visibility, publishedAt])
+  @@index([parentId])
+}
+
+enum Role {
+  EDITOR
+  VIEWER
+}
+
+/// Andra än ägaren som har tillgång till en låt.
+model Member {
+  songId    String
+  userId    String
+  role      Role
+  createdAt DateTime @default(now())
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([songId, userId])
+  @@index([userId])
+}
+
+model Invite {
+  /// Slumpad token som ingår i inbjudningslänken.
+  token       String   @id
+  songId      String
+  role        Role
+  createdById String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  song        Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([songId])
+}
+
+/// Sparade lägen av en låt, för historik och återställning.
+model Version {
+  id        String   @id @default(cuid())
+  songId    String
+  authorId  String?
+  label     String?
+  doc       Bytes
+  snapshot  Json
+  createdAt DateTime @default(now())
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([songId, createdAt])
+}
+
+model Like {
+  userId    String
+  songId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  @@id([userId, songId])
+  @@index([songId])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+enum ExportStatus {
+  QUEUED
+  RENDERING
+  DONE
+  FAILED
+}
+
+model Export {
+  id         String       @id @default(cuid())
+  songId     String
+  userId     String
+  status     ExportStatus @default(QUEUED)
+  /// Nyckeln i fillagringen när exporten är klar.
+  fileKey    String?
+  /// Toppvärden för vågformen, för förhandsvisning och delningsbild.
+  peaks      Json?
+  durationMs Int?
+  error      String?
+  createdAt  DateTime     @default(now())
+  finishedAt DateTime?
+  song       Song         @relation(fields: [songId], references: [id], onDelete: Cascade)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([songId, createdAt])
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@takt/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run worklet && next dev",
+    "build": "npm run worklet && next build",
+    "start": "next start",
+    "worklet": "tsx scripts/build-worklet.ts",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@hocuspocus/provider": "^4.10.0",
+    "@takt/db": "*",
+    "@takt/engine": "*",
+    "bullmq": "^6.7.14",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "yjs": "^13.6.33",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/turbopack": "^4.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.0",
+    "tailwindcss": "^4.3.3"
+  }
+}

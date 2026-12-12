@@ -1,0 +1,34 @@
+{
+  "name": "takt",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "services": "docker compose up -d --wait",
+    "services:stop": "docker compose stop",
+    "setup": "npm run services && npm run db:migrate && npm run db:seed",
+    "dev": "concurrently -k -n web,rt,worker -c magenta,cyan,yellow \"npm run dev -w @takt/web\" \"npm run dev -w @takt/realtime\" \"npm run dev -w @takt/worker\"",
+    "build": "npm run build -w @takt/web",
+    "lint": "npm run lint -w @takt/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:e2e": "npm run test:e2e -w @takt/web",
+    "db:migrate": "npm run migrate -w @takt/db",
+    "db:seed": "npm run seed -w @takt/db",
+    "postinstall": "npm run generate -w @takt/db"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "concurrently": "^10.1.0",
+    "dotenv-cli": "^11.1.0",
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
