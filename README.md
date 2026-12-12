@@ -92,20 +92,29 @@ GitHub Actions kör allt ovan, inklusive produktionsbygget, med samma Docker-tj�
 
 ## Drift
 
-Takt består av fem delar:
+Takt körs helt på gratisnivåer. [`render.yaml`](render.yaml) är en Render Blueprint som skapar:
 
-| Del | Förslag |
+| Tjänst | Innehåll |
 | --- | --- |
-| Webbapp | Node-värd, t.ex. en Render Web Service (`npm run build -w @takt/web`, `npm run start -w @takt/web`) |
-| Realtidsserver | Egen Web Service med WebSocket-stöd (`npm run start -w @takt/realtime`) |
-| Exportworker | Background Worker (`npm run start -w @takt/worker`) |
-| Postgres och Redis | Hanterade tjänster, t.ex. Render Postgres och Render Key Value |
-| Fillagring och mejl | Valfri S3-kompatibel lagring (t.ex. Cloudflare R2) och en SMTP-tjänst |
+| `takt` (Web Service) | Webbappen. Migrerar och seedar databasen vid varje bygge. |
+| `takt-realtime` (Web Service) | Realtidsservern och exportworkern i samma process, eftersom bakgrundsworkers inte finns på gratisnivån. |
+| `takt-redis` (Key Value) | Kön för exporter. |
 
-Sätt samma `DATABASE_URL`, `REDIS_URL`, `S3_*` och `REALTIME_SECRET` på alla tre tjänsterna. Webbappen behöver dessutom:
+Två delar ligger utanför Render:
 
-- `APP_URL`
-- `NEXT_PUBLIC_REALTIME_URL`, till exempel `wss://takt-realtime.onrender.com`. Den bakas in vid bygget.
+- **Databasen hos [Neon](https://neon.tech).** Render tillåter bara en gratis Postgres per konto, och den raderas efter 30 dagar.
+- **Exportfilerna i [Cloudflare R2](https://developers.cloudflare.com/r2/).** All S3-kompatibel lagring fungerar.
+
+Mejl skickas bara om `SMTP_URL` är satt. Utan den laddar man ner exporten direkt från knappen.
+
+När Blueprinten skapas fyller man i:
+
+- `DATABASE_URL`: Neons anslutningsadress utan connection pooling.
+- `S3_ENDPOINT`, `S3_ACCESS_KEY` och `S3_SECRET_KEY`: från R2. Bucketen `takt-exports` skapas i förväg.
+
+Gratistjänster somnar efter 15 minuter utan besök och tar ungefär en minut att väcka. Studion visar ”Ansluter…” medan realtidsservern vaknar.
+
+Seed-skriptet skapar demokonton med ett känt lösenord även i drift, så att besökare kan prova direkt. Allt de gör syns för alla som använder samma konto.
 
 ## Begränsningar
 

@@ -23,6 +23,8 @@ export interface StudioProps {
   initial: SongData;
   me: { id: string; name: string };
   access: 'OWNER' | 'EDITOR' | 'VIEWER';
+  /** Realtidsserverns adress, t.ex. wss://takt-realtime.onrender.com. */
+  realtimeUrl: string;
   /** Fler knappar i sidhuvudet, t.ex. dela och exportera. Renderas av servern. */
   actions?: React.ReactNode;
 }
@@ -37,8 +39,8 @@ const STATUS_TEXT: Record<ConnectionStatus, string> = {
   denied: 'Ingen åtkomst',
 };
 
-export function Studio({ songId, title, initial, me, access, actions }: StudioProps) {
-  const { doc, song, status, provider, undo, color } = useCollab(songId, initial, me);
+export function Studio({ songId, title, initial, me, access, realtimeUrl, actions }: StudioProps) {
+  const { doc, song, status, provider, undo, color } = useCollab(songId, initial, me, realtimeUrl);
   const others = usePresence(provider);
   const { playing, step } = useEngine(OWNER);
   const [view, setView] = useState<View>('drums');

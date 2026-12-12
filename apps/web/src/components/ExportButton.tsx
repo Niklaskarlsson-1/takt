@@ -47,7 +47,7 @@ export function ExportButton({ songId, className = 'btn btn-ghost' }: { songId: 
         </button>
       )}
       <span className="sr-only" aria-live="polite">{exp ? `Export: ${LABEL[exp.status]}` : ''}</span>
-      {exp?.status === 'DONE' && <span className="text-xs text-faint">Länken har också mejlats till dig.</span>}
+      {exp?.status === 'DONE' && exp.mailed && <span className="text-xs text-faint">Länken har också mejlats till dig.</span>}
       {(error || exp?.status === 'FAILED') && <span role="alert" className="text-xs text-danger">{error ?? 'Exporten misslyckades. Försök igen.'}</span>}
     </div>
   );

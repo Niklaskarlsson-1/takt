@@ -23,8 +23,15 @@ const bucket = () => process.env.S3_BUCKET ?? 'takt-exports';
 export async function ensureBucket() {
   try {
     await s3().send(new HeadBucketCommand({ Bucket: bucket() }));
+    return;
   } catch {
+    // Finns inte, eller så får nyckeln inte fråga. Försök skapa den.
+  }
+  try {
     await s3().send(new CreateBucketCommand({ Bucket: bucket() }));
+  } catch (e) {
+    // I drift skapas bucketen oftast i förväg, och nycklarna får bara läsa och skriva filer.
+    console.warn(`Kunde inte kontrollera eller skapa bucketen ${bucket()}; antar att den finns.`, (e as Error).message);
   }
 }
 

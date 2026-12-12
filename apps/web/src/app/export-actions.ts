@@ -9,7 +9,11 @@ export interface ExportStatusInfo {
   id: string;
   status: 'QUEUED' | 'RENDERING' | 'DONE' | 'FAILED';
   durationMs: number | null;
+  /** Om ett mejl skickas när exporten är klar. */
+  mailed: boolean;
 }
+
+const mailed = () => Boolean(process.env.SMTP_URL);
 
 /** Lägger en export i kön. Den som har tillgång till låten, eller kan lyssna på den publicerade, får exportera. */
 export async function requestExport(songId: string): Promise<ExportStatusInfo | { error: string }> {
@@ -23,7 +27,7 @@ export async function requestExport(songId: string): Promise<ExportStatusInfo | 
     where: { songId, userId: user.id, status: { in: ['QUEUED', 'RENDERING'] } },
     select: { id: true, status: true, durationMs: true },
   });
-  if (running) return running;
+  if (running) return { ...running, mailed: mailed() };
 
   const exp = await prisma.export.create({ data: { songId, userId: user.id }, select: { id: true, status: true, durationMs: true } });
   try {
@@ -33,11 +37,12 @@ export async function requestExport(songId: string): Promise<ExportStatusInfo | 
     console.error('Exportkön svarar inte', e);
     return { error: 'Exporten kunde inte startas just nu. Försök igen om en stund.' };
   }
-  return exp;
+  return { ...exp, mailed: mailed() };
 }
 
 export async function getExportStatus(exportId: string): Promise<ExportStatusInfo | null> {
   const user = await getCurrentUser();
   if (!user) return null;
-  return prisma.export.findFirst({ where: { id: exportId, userId: user.id }, select: { id: true, status: true, durationMs: true } });
+  const exp = await prisma.export.findFirst({ where: { id: exportId, userId: user.id }, select: { id: true, status: true, durationMs: true } });
+  return exp && { ...exp, mailed: mailed() };
 }

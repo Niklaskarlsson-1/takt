@@ -1,0 +1,71 @@
+# Render Blueprint för Takt. Allt körs på gratisnivån:
+# - takt:           webbappen (Next.js)
+# - takt-realtime:  realtidsservern och exportworkern i samma tjänst
+# - takt-redis:     kön för exporter
+# Databasen ligger hos Neon och exportfilerna i Cloudflare R2; deras
+# adresser och nycklar fylls i när Blueprinten skapas (sync: false).
+
+envVarGroups:
+  - name: takt-shared
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: REALTIME_SECRET
+        generateValue: true
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET
+        value: takt-exports
+
+services:
+  - type: web
+    name: takt
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Migrering och seed körs vid varje bygge; båda gör inget om det redan är gjort.
+    buildCommand: npm ci && npm run db:migrate && npm run db:seed && npm run build
+    startCommand: npm run start -w @takt/web
+    envVars:
+      - fromGroup: takt-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: takt-redis
+          property: connectionString
+      # Ändra om Render ger realtidstjänsten en annan adress.
+      - key: REALTIME_URL
+        value: wss://takt-realtime.onrender.com
+
+  - type: web
+    name: takt-realtime
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm run start:realtime-and-worker
+    envVars:
+      - fromGroup: takt-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: takt-redis
+          property: connectionString
+      - key: APP_URL
+        value: https://takt.onrender.com
+
+  - type: keyvalue
+    name: takt-redis
+    plan: free
+    region: frankfurt
+    ipAllowList: []
+    # BullMQ kräver att Redis aldrig kastar nycklar på egen hand.
+    maxmemoryPolicy: noeviction

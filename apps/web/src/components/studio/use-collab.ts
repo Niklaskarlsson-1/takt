@@ -6,7 +6,6 @@ import * as Y from 'yjs';
 import { normalizeSong, type SongData } from '@takt/engine';
 import { createUndoManager, readSong } from '@takt/engine/ydoc';
 import { getRealtimeTicket } from '@/app/studio/actions';
-import { REALTIME_URL } from '@/lib/site';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'offline' | 'denied';
 
@@ -28,7 +27,7 @@ const COLORS = ['#ff6b7a', '#ffa94d', '#ffd43b', '#8ce99a', '#3bd5b0', '#5cb8ff'
  * vanlig data. Innan servern svarat visas låten från sidladdningen, så
  * studion fungerar direkt och även om anslutningen bryts.
  */
-export function useCollab(songId: string, initial: SongData, me: { id: string; name: string }) {
+export function useCollab(songId: string, initial: SongData, me: { id: string; name: string }, url: string) {
   const doc = useMemo(() => new Y.Doc(), []);
   const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
@@ -46,7 +45,7 @@ export function useCollab(songId: string, initial: SongData, me: { id: string; n
     doc.on('update', onUpdate);
 
     const p = new HocuspocusProvider({
-      url: REALTIME_URL,
+      url,
       name: `song:${songId}`,
       document: doc,
       token: async () => (await getRealtimeTicket(songId)) ?? '',
@@ -68,7 +67,7 @@ export function useCollab(songId: string, initial: SongData, me: { id: string; n
       p.destroy();
       u.destroy();
     };
-  }, [doc, songId, me.id, me.name]);
+  }, [doc, songId, me.id, me.name, url]);
 
 
   return { doc, song, status, synced, provider, undo, color: colorFor(me.id) };

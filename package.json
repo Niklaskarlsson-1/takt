@@ -18,7 +18,8 @@
     "test:e2e": "npm run test:e2e -w @takt/web",
     "db:migrate": "npm run migrate -w @takt/db",
     "db:seed": "npm run seed -w @takt/db",
-    "postinstall": "npm run generate -w @takt/db"
+    "postinstall": "npm run generate -w @takt/db",
+    "start:realtime-and-worker": "concurrently -n rt,worker -c cyan,yellow \"npm run start -w @takt/realtime\" \"npm run start -w @takt/worker\""
   },
   "devDependencies": {
     "@types/node": "^22",

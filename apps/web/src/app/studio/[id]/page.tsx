@@ -7,6 +7,7 @@ import { ExportButton } from '@/components/ExportButton';
 import { Studio } from '@/components/studio/Studio';
 import { getAccess } from '@/lib/access';
 import { getCurrentUser } from '@/lib/auth';
+import { realtimeUrl } from '@/lib/site';
 
 export const metadata: Metadata = { title: 'Studio', robots: { index: false } };
 
@@ -36,6 +37,7 @@ async function StudioLoader({ params }: { params: PageProps<'/studio/[id]'>['par
       initial={normalizeSong(song.snapshot)}
       me={{ id: user.id, name: user.name }}
       access={access}
+      realtimeUrl={realtimeUrl()}
       actions={<ExportButton songId={song.id} className="btn btn-ghost px-3 py-1.5 text-xs" />}
     />
   );
