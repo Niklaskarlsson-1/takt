@@ -2,7 +2,22 @@
 
 En musikstudio i webbläsaren där flera personer gör beats tillsammans i realtid. Trummor, bas, melodi och mattor syntetiseras direkt i webbläsaren. Låtar kan delas med inbjudningslänkar, publiceras i ett flöde, remixas av andra och exporteras till WAV.
 
-Allt gränssnitt är på svenska.
+Allt gränssnitt är på svenska. Projektet är inte driftsatt, men det körs lokalt med ett par kommandon (se [Kom igång](#kom-igång)).
+
+![Studion med trumrutnätet. Alex pekare syns på en ruta och chatten är öppen.](docs/bilder/studio-trummor.png)
+
+<table>
+  <tr>
+    <td><img src="docs/bilder/studio-melodi.png" alt="Pianorullen för melodispåret med en annan användares pekare"></td>
+    <td><img src="docs/bilder/utforska.png" alt="Flödet med publicerade låtar"></td>
+    <td><img src="docs/bilder/latsida.png" alt="Låtsidan med mönster och remixträd"></td>
+  </tr>
+  <tr>
+    <td align="center">Pianorullen</td>
+    <td align="center">Flödet</td>
+    <td align="center">Låtsidan med remixträd</td>
+  </tr>
+</table>
 
 ## Funktioner
 
@@ -92,7 +107,7 @@ GitHub Actions kör allt ovan, inklusive produktionsbygget, med samma Docker-tj�
 
 ## Drift
 
-Takt körs helt på gratisnivåer. [`render.yaml`](render.yaml) är en Render Blueprint som skapar:
+Takt är inte driftsatt, men allt som behövs finns förberett och är tänkt för gratisnivåer. [`render.yaml`](render.yaml) är en Render Blueprint som skapar:
 
 | Tjänst | Innehåll |
 | --- | --- |
